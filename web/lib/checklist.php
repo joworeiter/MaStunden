@@ -18,8 +18,8 @@ function checklist_ensure(): void {
     }
     if (!rows('checkitems', '1', [], 'LIMIT 1') && isset(qr_locations()['ritzer'])) {
         // Bisherige Punkte aus Home Assistant (Ritzer) übernehmen
-        $defaults = ['frueh' => ['Tische kontrollieren', 'WC kontrollieren', 'Vitrine befüllen'],
-                     'spaet' => ['Vitrine desinfizieren', 'Bar reinigen', 'Kaffeemaschine reinigen', 'Gläserspüler regenerieren', 'Abschließen']];
+        $defaults = ['frueh' => ['Tische auf Sauberkeit prüfen', 'Toiletten checken', 'Vitrine einräumen'],
+                     'spaet' => ['Kühlvitrine desinfizieren', 'Schankreinigung', 'Kaffeemaschine reinigen', 'Gläserspüler regenerieren (bei Bedarf)', 'Tagesabschluss']];
         foreach ($defaults as $shift => $titles) foreach ($titles as $i => $t)
             insert('checkitems', ['location' => 'ritzer', 'shift' => $shift, 'title' => $t, 'sort' => $i, 'active' => 1, 'created_at' => now()]);
     }
