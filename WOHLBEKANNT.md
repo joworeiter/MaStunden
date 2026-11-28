@@ -17,6 +17,7 @@ Branch `wohlbekannt` = Upstream-Release + diese Anpassungen:
 | Kleinigkeiten | Eingaben bleiben nach Fehler beim Nachtragen erhalten, Datumsangaben im Format TT.MM.JJJJ |
 | Stundenübersicht | Admin-Ansicht aller Mitarbeiter mit Saldo und Resturlaub; Admins können die eigene Zeiterfassung ausblenden (Mein Konto) |
 | Auto-Pause | Mehr als 6 Std. am Tag ohne gestempelte Pause: 30 Min. bezahlte Pause werden automatisch ausgewiesen, Ist-Zeit bleibt gleich |
+| Urlaub in Stunden | Anspruch wächst täglich mit dem Soll, Resturlaub wird ins Folgejahr übertragen, Korrekturen in Stunden (2:26 oder 2,43) |
 | E-Mail | Benachrichtigungen zusätzlich per E-Mail (Anträge, Freigaben, Monatsabschluss). Pro Person in „Mein Konto“ abbestellbar |
 
 ## E-Mail-Benachrichtigungen
@@ -24,6 +25,15 @@ Branch `wohlbekannt` = Upstream-Release + diese Anpassungen:
 - Aktivieren unter **Unternehmen → E-Mail-Benachrichtigungen**, Absender-Adresse muss beim Hoster existieren (z. B. `zeit@wohlbekannt.at`). Mit „Test-E-Mail senden“ prüfen.
 - Versand über PHP `mail()` erst nach erfolgreichem Speichern. Fehler landen im Fehlerprotokoll des geschützten Speichers.
 - Jeder kann E-Mails unter **Mein Konto** abbestellen; die Hinweise in der App bleiben.
+
+## Urlaub in Stunden
+
+- Feld „Urlaubsanspruch · Tage pro Jahr“ bleibt (35 = 5 Wochen bei 7-Tage-Woche). Daraus wird täglich erworben: 35 ÷ 365 × Soll des Tages. Ganzes Jahr mit 30 Std./Woche = 150:00 Std.
+- Eintritt im laufenden Jahr wird automatisch anteilig gerechnet. Ändert sich das Wochensoll, bleibt bisher erworbener Urlaub gleich.
+- Ein Urlaubstag zieht das Soll dieses Tages ab, stundenweiser Urlaub die eingegebenen Stunden.
+- Resturlaub wird automatisch ins nächste Jahr übertragen (keine Verfallslogik).
+- Korrekturbuchung: Zeitkonto und Urlaub in Stunden, Eingabe `2:26`, `2,43` oder `-1:30`.
+- Code: `vacation()`, `vacation_year()`, `parse_hm()` in `web/lib/time.php`.
 
 ## Automatische Pause
 

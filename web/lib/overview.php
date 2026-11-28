@@ -51,7 +51,7 @@ function view_overview(): void {
             . '<td>' . ($r['weekly'] === null ? '—' : h(hours($r['weekly']))) . '</td>'
             . '<td class="num ' . ($r['saldo'] < 0 ? 'neg' : 'pos') . '"><strong>' . h(($r['saldo'] > 0 ? '+' : '') . hours($r['saldo'])) . '</strong></td>'
             . '<td class="num muted">' . h(($r['saldo_today'] > 0 ? '+' : '') . hours($r['saldo_today'])) . '</td>'
-            . '<td class="num">' . h(rtrim(rtrim(number_format((float)$v['remaining'], 2, ',', ''), '0'), ',')) . ' Tage' . ($v['pending'] ? '<small>' . h(rtrim(rtrim(number_format((float)$v['pending'], 2, ',', ''), '0'), ',')) . ' beantragt</small>' : '') . '</td>'
+            . '<td class="num">' . h(hours($v['remaining'])) . ' Std.' . ($v['pending'] ? '<small>' . h(hours($v['pending'])) . ' beantragt</small>' : '') . '</td>'
             . '<td>' . implode(' ', $status) . '</td>'
             . '<td><a href="index.php?page=times&user=' . $uid . '">Zeiten</a> · <a href="index.php?page=reports&user=' . $uid . '">Monatszettel</a></td></tr>';
     }

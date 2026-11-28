@@ -56,11 +56,23 @@ function balance(int $uid,string $until): int {
  while($d<=$limit){$r=month_report($uid,$d->format('Y-m'));foreach($r['days'] as $day)if($day['day']<=$until)$result+=$day['balance'];$d=$d->modify('+1 month');}
  return $result+(int)q('SELECT COALESCE(SUM(minutes),0) FROM '.table('adjustments').' WHERE user_id=? AND day<=?',[$uid,$until])->fetchColumn();
 }
+/* wohlbekannt: Urlaub in Stunden (Minuten). Anspruch wächst täglich mit dem Soll des Tages:
+   Jahresanspruch-Tage ÷ Tage im Jahr × Soll. 35 Tage bei 7-Tage-Woche = 5 Wochen × Wochensoll.
+   Ändert sich das Wochensoll, bleibt bereits erworbener Urlaub unverändert. Rest wird ins Folgejahr übertragen. */
+function vacation_year(int $uid,int $year): array {
+ $key="$uid-$year";if(isset($GLOBALS['vacation_cache'][$key]))return $GLOBALS['vacation_cache'][$key];
+ $u=one('users','id=?',[$uid]);$from=max("$year-01-01",$u['employment_start']);$to=$u['employment_end']?min("$year-12-31",$u['employment_end']):"$year-12-31";
+ $len=(int)(new DateTimeImmutable("$year-12-31"))->format('z')+1;$acc=0.0;if($from<=$to)foreach(days($from,$to) as $d)$acc+=scheduled($uid,$d);$acc=(int)round($acc*(float)$u['vacation_days']/$len);
+ $used=0;$pending=0;$hol=array_flip(array_column(rows('holidays','day BETWEEN ? AND ?',["$year-01-01","$year-12-31"]),'day'));
+ foreach(rows('absences',"user_id=? AND type='vacation' AND status IN ('approved','pending') AND start_date<=? AND end_date>=?",[$uid,"$year-12-31","$year-01-01"]) as $a)foreach(days(max($a['start_date'],"$year-01-01"),min($a['end_date'],"$year-12-31")) as $d){$t=scheduled($uid,$d);if($t<=0||isset($hol[$d]))continue;$m=(int)($a['amount_minutes']??0)>0?min((int)$a['amount_minutes'],$t):(int)round($t*(float)$a['fraction']);if($a['status']==='approved')$used+=$m;else $pending+=$m;}
+ $adjust=(int)round(60*(float)q('SELECT COALESCE(SUM(vacation),0) FROM '.table('adjustments').' WHERE user_id=? AND day BETWEEN ? AND ?',[$uid,"$year-01-01","$year-12-31"])->fetchColumn());
+ return $GLOBALS['vacation_cache'][$key]=['accrued'=>$acc,'adjust'=>$adjust,'used'=>$used,'pending'=>$pending];
+}
 function vacation(int $uid,int $year): array {
- $u=one('users','id=?',[$uid]);$used=0.0;$pending=0.0;
- foreach(rows('absences',"user_id=? AND type='vacation' AND status IN ('approved','pending') AND start_date<=? AND end_date>=?",[$uid,"$year-12-31","$year-01-01"]) as $a)foreach(days(max($a['start_date'],"$year-01-01"),min($a['end_date'],"$year-12-31")) as $d)if(scheduled($uid,$d)>0&&!one('holidays','day=?',[$d])){if($a['status']==='approved')$used+=(int)($a['amount_minutes']??0)>0?(int)$a['amount_minutes']/scheduled($uid,$d):(float)$a['fraction'];else $pending+=(int)($a['amount_minutes']??0)>0?(int)$a['amount_minutes']/scheduled($uid,$d):(float)$a['fraction'];}
- $adjust=(float)q('SELECT COALESCE(SUM(vacation),0) FROM '.table('adjustments').' WHERE user_id=? AND day BETWEEN ? AND ?',[$uid,"$year-01-01","$year-12-31"])->fetchColumn();
- return ['entitlement'=>(float)$u['vacation_days']+$adjust,'used'=>round($used,2),'pending'=>round($pending,2),'remaining'=>round((float)$u['vacation_days']+$adjust-$used,2)];
+ $u=one('users','id=?',[$uid]);$first=(int)substr($u['employment_start'],0,4);$carry=0;
+ for($y=$first;$y<$year;$y++){$v=vacation_year($uid,$y);$carry+=$v['accrued']+$v['adjust']-$v['used'];}
+ $v=vacation_year($uid,$year);$ent=$v['accrued']+$v['adjust'];
+ return ['entitlement'=>$ent,'carry'=>$carry,'accrued'=>$v['accrued'],'adjust'=>$v['adjust'],'used'=>$v['used'],'pending'=>$v['pending'],'remaining'=>$carry+$ent-$v['used']];
 }
 
 /* wohlbekannt: Wird an einem Tag mit mehr als 6 Std. keine Pause gestempelt (und liegt keine
@@ -70,4 +82,13 @@ function auto_break(array &$r,array $entries,int $from,int $to): void {
  $need=(int)setting('pause_short','30');if($r['work']<=360||$r['break']>0||$need<=0)return;
  $prev=null;foreach($entries as $e){$ea=strtotime($e['start_at'].' UTC');$eb=strtotime(($e['end_at']??now()).' UTC');if($ea>=$to||$eb<=$from)continue;$ea=max($ea,$from);$eb=min($eb,$to);if($prev!==null&&$ea-$prev>=$need*60){$r['gap_break']=true;return;}$prev=max($prev??$eb,$eb);}
  $r['break']+=$need;$r['auto_break']=$need;$r['label'].=($r['label']?' · ':'').'Pause (auto.)';
+}
+
+/* "2:26", "2,43", "-1:30", "−3" → Minuten */
+function parse_hm(string $v): int {
+ $v=trim(str_replace(['−',' '],['-',''],$v));if($v==='')return 0;
+ if(!preg_match('/^([+-]?)(\d{1,5})(?::(\d{1,2})|[.,](\d{1,4}))?$/D',$v,$m))fail('Stunden als 2:26 oder 2,43 eingeben.');
+ $min=(int)$m[2]*60+(isset($m[3])&&$m[3]!==''?(int)$m[3]:0)+(isset($m[4])&&$m[4]!==''?(int)round((float)('0.'.$m[4])*60):0);
+ if(isset($m[3])&&$m[3]!==''&&(int)$m[3]>59)fail('Minuten müssen unter 60 liegen.');
+ return $m[1]==='-'?-$min:$min;
 }
