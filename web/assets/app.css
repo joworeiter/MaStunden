@@ -31,3 +31,18 @@ table.overview td.num{white-space:nowrap}
 table.overview .neg{color:#b42318}
 table.overview .pos strong{color:#2f5c4c}
 .stat strong.neg{color:#b42318}
+/* wohlbekannt: Checklisten */
+.check-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.check-tabs .button{min-height:38px;padding:8px 14px}
+.check-card{margin-bottom:16px}
+.check-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.check-list li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border:1px solid var(--line);border-radius:10px;padding:0}
+.check-list li form{margin:0}
+.check-list li.is-open form{flex:1 1 100%}
+.check-list li.is-done,.check-list li.is-open:not(:has(form)){padding:10px 12px}
+.check-list li.is-done{background:#e8efe9;border-color:#cfe0d3}
+.check-list .check-button{width:100%;margin:0;justify-content:flex-start;text-align:left;background:var(--white);color:var(--ink);font-weight:600;min-height:52px;border-radius:10px}
+.check-list .check-title{flex:1 1 auto;font-weight:600}
+.check-list li.is-done .check-title{color:#2f5c4c}
+.check-list .check-meta{color:var(--muted);font-size:.85rem}
+.check-list li.is-done .text-button{min-height:32px;height:auto;width:auto;margin:0;padding:4px 6px}

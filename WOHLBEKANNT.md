@@ -18,6 +18,7 @@ Branch `wohlbekannt` = Upstream-Release + diese Anpassungen:
 | Stundenübersicht | Admin-Ansicht aller Mitarbeiter mit Saldo und Resturlaub; Admins können die eigene Zeiterfassung ausblenden (Mein Konto) |
 | Auto-Pause | Mehr als 6 Std. am Tag ohne gestempelte Pause: 30 Min. bezahlte Pause werden automatisch ausgewiesen, Ist-Zeit bleibt gleich |
 | Urlaub in Stunden | Anspruch wächst täglich mit dem Soll, Resturlaub wird ins Folgejahr übertragen, Korrekturen in Stunden (2:26 oder 2,43) |
+| Checklisten | Früh-/Spätdienst je Standort, Abhaken am Handy nach QR-Einstempeln, Protokoll und 14-Tage-Übersicht, Tablet-Anzeige |
 | E-Mail | Benachrichtigungen zusätzlich per E-Mail (Anträge, Freigaben, Monatsabschluss). Pro Person in „Mein Konto“ abbestellbar |
 
 ## E-Mail-Benachrichtigungen
@@ -55,6 +56,19 @@ Branch `wohlbekannt` = Upstream-Release + diese Anpassungen:
 
 Code: `web/lib/qr.php`, `web/assets/qr-display.js|css`, `web/assets/qrcode.js` (qrcode-generator 1.4.4, Kazuhiko Arase, MIT).
 Eingriffe in Upstream-Dateien: je eine Zeile in `index.php`, `lib/actions.php` (clock_start/stop), `lib/admin.php`, `lib/admin_views.php`, `lib/layout.php`, CSS in `assets/app.css`.
+
+## Checklisten
+
+- Seite **Checklisten** im Menü (alle). Pro Standort aus „QR-Stempeln“ je eine Liste für Früh- und Spätdienst.
+- **Abhaken:** nur am Standort, an dem man per QR eingestempelt ist, oder bis 5 Min. nach einem frischen Scan. Ein Tipp = erledigt, gespeichert mit Person und Uhrzeit. Eigene Haken lassen sich am selben Tag zurücknehmen (steht im Änderungsprotokoll). Administratoren dürfen überall abhaken.
+- **Betriebstag** wechselt um 5:00 Uhr: Schließen nach Mitternacht zählt noch zum Vortag. Es gibt keinen nächtlichen Reset, jeder Tag beginnt leer.
+- **Pflege (Admins):** unten auf der Seite „Punkte bearbeiten“, ein Punkt pro Zeile, Reihenfolge = Zeilenfolge. Gelöschte Punkte werden ausgeblendet, das Protokoll bleibt.
+- **Auswertung (Admins):** „Letzte 14 Tage“ mit erledigt/gesamt je Dienst, Tag antippen für das Protokoll (wer, wann, was offen blieb).
+- **Tablet-Anzeige:** geheimer Link je Standort unter „Anzeige fürs Tablet“, als Home-Assistant-Webseiten-Karte (`type: iframe`) einbinden. Nur Anzeige, lädt jede Minute neu. Ungültig mit „Neuen QR-Schlüssel erzeugen“.
+- Übersicht: Hinweis „Checkliste …: n Punkte offen“ im Kasten „Ihr Arbeitstag“.
+- Tabellen `checkitems`, `checkmarks` werden bei bestehenden Installationen beim ersten Aufruf automatisch angelegt; Ritzer startet mit den bisherigen Home-Assistant-Punkten. Ältere Backups ohne diese Tabellen lassen sich weiter einspielen.
+
+Code: `web/lib/checklist.php`, `web/assets/check-display.css`, CSS am Ende von `assets/app.css`. Eingriffe: `index.php` (require, Tabellen anlegen, Anzeige-Route, Seitentitel, Parameter), `lib/layout.php` (Menü, Seite, Hinweis), `lib/actions.php`, `lib/schema.php`, `lib/backup.php` (Restore-Prüfung).
 
 ## Neue Upstream-Version übernehmen
 

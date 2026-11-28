@@ -38,6 +38,7 @@ function action(string $a): void {
   $d=one('documents','id=?',[(int)post('id')]);if(!$d)fail('Dokument nicht gefunden.');owner((int)$d['user_id']);if(!admin()&&$d['status']!=='submitted')fail('Bereits bearbeitete Dokumente kann nur ein Administrator löschen.');$r=require_reason();q('DELETE FROM '.table('documents').' WHERE id=?',[$d['id']]);audit('delete','documents',(int)$d['id'],['id'=>$d['id'],'user_id'=>$d['user_id']],null,$r);$GLOBALS['delete_after_commit'][]=storage_path($d['storage_name']);break;
  case 'notifications_read':q('UPDATE '.table('notifications').' SET seen=1 WHERE user_id=?',[$me['id']]);break;
  case 'mail_optout': mail_optout_action();break;
+ case 'checklist_check':case 'checklist_undo':case 'checklist_items': checklist_action($a);break; /* wohlbekannt: Checklisten */
  default: admin_action($a,$uid);
  }
 }

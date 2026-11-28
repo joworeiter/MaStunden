@@ -13,5 +13,7 @@ function schema(): array { return [
 'adjustments'=>"id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, day DATE NOT NULL, minutes INT NOT NULL DEFAULT 0, vacation DECIMAL(7,2) NOT NULL DEFAULT 0, reason TEXT NOT NULL",
 'notifications'=>"id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, message TEXT NOT NULL, seen TINYINT NOT NULL DEFAULT 0, created_at DATETIME NOT NULL",
 'audit'=>"id INT AUTO_INCREMENT PRIMARY KEY, actor_id INT NULL, action VARCHAR(80) NOT NULL, entity VARCHAR(80) NOT NULL, entity_id INT NULL, before_json LONGTEXT NULL, after_json LONGTEXT NULL, reason TEXT NOT NULL, created_at DATETIME NOT NULL",
+'checkitems'=>"id INT AUTO_INCREMENT PRIMARY KEY, location VARCHAR(30) NOT NULL, shift VARCHAR(10) NOT NULL, title VARCHAR(190) NOT NULL, sort INT NOT NULL DEFAULT 0, active TINYINT NOT NULL DEFAULT 1, created_at DATETIME NOT NULL, INDEX item_loc(location,shift,active)",
+'checkmarks'=>"id INT AUTO_INCREMENT PRIMARY KEY, day DATE NOT NULL, item_id INT NOT NULL, user_id INT NOT NULL, checked_at DATETIME NOT NULL, UNIQUE KEY day_item(day,item_id)",
 'attempts'=>'id INT AUTO_INCREMENT PRIMARY KEY, bucket VARCHAR(64) NOT NULL, attempted_at DATETIME NOT NULL, INDEX bucket_time(bucket,attempted_at)'
 ]; }
