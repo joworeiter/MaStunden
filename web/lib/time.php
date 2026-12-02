@@ -59,10 +59,22 @@ function balance(int $uid,string $until): int {
 /* wohlbekannt: Urlaub in Stunden (Minuten). Anspruch wächst täglich mit dem Soll des Tages:
    Jahresanspruch-Tage ÷ Tage im Jahr × Soll. 35 Tage bei 7-Tage-Woche = 5 Wochen × Wochensoll.
    Ändert sich das Wochensoll, bleibt bereits erworbener Urlaub unverändert. Rest wird ins Folgejahr übertragen. */
+/* wohlbekannt: Urlaubsanspruch hängt am Arbeitszeitmodell (Spalte vacation_days, leer = Wert am Mitarbeiterkonto).
+   So lässt er sich ab einem Datum ändern, ohne bereits erworbenen Urlaub rückwirkend zu verändern. */
+function model_vacation_ensure(): void {
+ if(setting('model_vacation_schema')==='1')return;
+ if(!in_array('vacation_days',array_column(q('SHOW COLUMNS FROM '.table('models'))->fetchAll(),'Field'),true))q('ALTER TABLE '.table('models').' ADD COLUMN vacation_days DECIMAL(7,2) NULL AFTER minutes');
+ set_setting('model_vacation_schema','1');
+}
+function vacation_rate(int $uid,string $day): float {
+ scheduled($uid,$day);$cache=$GLOBALS['schedule_cache'][$uid];
+ foreach($cache['models'] as $m)if($m['valid_from']<=$day)return $m['vacation_days']!==null&&$m['vacation_days']!==''?(float)$m['vacation_days']:(float)$cache['user']['vacation_days'];
+ return (float)$cache['user']['vacation_days'];
+}
 function vacation_year(int $uid,int $year): array {
  $key="$uid-$year";if(isset($GLOBALS['vacation_cache'][$key]))return $GLOBALS['vacation_cache'][$key];
  $u=one('users','id=?',[$uid]);$from=max("$year-01-01",$u['employment_start']);$to=$u['employment_end']?min("$year-12-31",$u['employment_end']):"$year-12-31";
- $len=(int)(new DateTimeImmutable("$year-12-31"))->format('z')+1;$acc=0.0;if($from<=$to)foreach(days($from,$to) as $d)$acc+=scheduled($uid,$d);$acc=(int)round($acc*(float)$u['vacation_days']/$len);
+ $len=(int)(new DateTimeImmutable("$year-12-31"))->format('z')+1;$acc=0.0;if($from<=$to)foreach(days($from,$to) as $d)$acc+=scheduled($uid,$d)*vacation_rate($uid,$d);$acc=(int)round($acc/$len);
  $used=0;$pending=0;$hol=array_flip(array_column(rows('holidays','day BETWEEN ? AND ?',["$year-01-01","$year-12-31"]),'day'));
  foreach(rows('absences',"user_id=? AND type='vacation' AND status IN ('approved','pending') AND start_date<=? AND end_date>=?",[$uid,"$year-12-31","$year-01-01"]) as $a)foreach(days(max($a['start_date'],"$year-01-01"),min($a['end_date'],"$year-12-31")) as $d){$t=scheduled($uid,$d);if($t<=0||isset($hol[$d]))continue;$m=(int)($a['amount_minutes']??0)>0?min((int)$a['amount_minutes'],$t):(int)round($t*(float)$a['fraction']);if($a['status']==='approved')$used+=$m;else $pending+=$m;}
  $adjust=(int)round(60*(float)q('SELECT COALESCE(SUM(vacation),0) FROM '.table('adjustments').' WHERE user_id=? AND day BETWEEN ? AND ?',[$uid,"$year-01-01","$year-12-31"])->fetchColumn());

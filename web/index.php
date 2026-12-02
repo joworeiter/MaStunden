@@ -14,7 +14,7 @@ try {
  if(!is_dir(cfg()['storage'])||!is_writable(cfg()['storage']))fail('Privater Speicher ist nicht erreichbar. Serverpfad und Rechte prüfen.');
  $mutex=fopen(storage_path('app.lock'),'c');if(!$mutex||!flock($mutex,LOCK_EX))fail('Anwendungssperre konnte nicht gesetzt werden.');
  foreach(glob(cfg()['storage'].'/erase-*.tmp')?:[] as $erasedFile)if(!@unlink($erasedFile))fail('Eine Dateilöschung konnte nicht abgeschlossen werden. Bitte Speicherrechte prüfen.');
- if(setting('schema_version')!=='1')fail('Datenbankversion passt nicht zum Programm. Update-Anleitung beachten.');checklist_ensure();
+ if(setting('schema_version')!=='1')fail('Datenbankversion passt nicht zum Programm. Update-Anleitung beachten.');model_vacation_ensure();checklist_ensure();
  if(isset($_SESSION['uid'])){$u=user();if(!$u||($_SESSION['password_sig']??'')!==hash('sha256',$u['password'])||($_SESSION['epoch']??'')!==setting('session_epoch')||time()-($_SESSION['last_activity']??0)>3600){unset($_SESSION['uid']);}else $_SESSION['last_activity']=time();}
  if(isset($_GET['theme'])){header('Content-Type: text/css');$color=setting('color','#117a82');if(!preg_match('/^#[a-f0-9]{6}$/i',$color))$color='#117a82';echo ':root{--accent:'.$color.'}';exit;}
  if(isset($_GET['asset'])){$kind=(string)$_GET['asset'];if(!in_array($kind,['company_logo'],true))fail('Unbekanntes Logo.');$name=setting($kind);if(!$name||!is_file(storage_path($name))){http_response_code(404);exit;}header('Content-Type: image/png');readfile(storage_path($name));exit;}

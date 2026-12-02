@@ -31,6 +31,7 @@ Branch `wohlbekannt` = Upstream-Release + diese Anpassungen:
 
 - Feld „Urlaubsanspruch · Tage pro Jahr“ bleibt (35 = 5 Wochen bei 7-Tage-Woche). Daraus wird täglich erworben: 35 ÷ 365 × Soll des Tages. Ganzes Jahr mit 30 Std./Woche = 150:00 Std.
 - Eintritt im laufenden Jahr wird automatisch anteilig gerechnet. Ändert sich das Wochensoll, bleibt bisher erworbener Urlaub gleich.
+- Der Urlaubsanspruch hängt am Arbeitszeitmodell: Team → Mitarbeiter bearbeiten → Arbeitszeitmodell mit „Gültig ab“ und neuem Urlaubsanspruch hinterlegen. Gilt ab dem Stichtag, bisher erworbener Urlaub bleibt. Der Wert am Mitarbeiterkonto ist nur der Startwert für Modelle ohne eigenen Anspruch.
 - Ein Urlaubstag zieht das Soll dieses Tages ab, stundenweiser Urlaub die eingegebenen Stunden.
 - Resturlaub wird automatisch ins nächste Jahr übertragen (keine Verfallslogik).
 - Korrekturbuchung: Zeitkonto und Urlaub in Stunden, Eingabe `2:26`, `2,43` oder `-1:30`.
