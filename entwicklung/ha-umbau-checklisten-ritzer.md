@@ -1,5 +1,7 @@
 # Umbau Home Assistant Ritzer: Checklisten → MaStunden
 
+**Erledigt am 06.12.2026:** Ansicht „Checklisten“ ist eine Panel-Ansicht mit der Tablet-Anzeige (iframe, `aspect_ratio: 62%`). Die 4 Automationen, das Skript und die 11 Helfer sind gelöscht, und das Dashboard hat keine verwaisten Verweise. `PIN-Liste.md` bleibt auf Wunsch in der Nextcloud.
+
 Ziel: Die Checklisten in Home Assistant (Schalter, PIN-Tastatur, Automationen) werden abgebaut. Abgehakt wird nur noch am Handy in MaStunden. Am Tablet zeigt eine Webseiten-Karte den Stand an.
 
 ## Voraussetzungen
